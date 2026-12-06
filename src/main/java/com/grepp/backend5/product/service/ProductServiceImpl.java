@@ -1,4 +1,4 @@
-package com.grepp.backend5.user.repository;
+package com.grepp.backend5.product.service;
 
 import com.grepp.backend5.product.domain.Product;
 import com.grepp.backend5.product.dto.ProductCreateRequest;
@@ -21,7 +21,7 @@ public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
 
     /*
-    public ProductServiceImpl (ProductRepository productRepository) {
+    public com.grepp.backend5.product.service.ProductServiceImpl (ProductRepository productRepository) {
         this.productRepository = productRepository;
     }
     */
