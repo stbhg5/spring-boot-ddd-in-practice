@@ -1,4 +1,13 @@
 package com.grepp.backend5.product.dto;
 
-public record ProductUpdateRequest() {
+import java.math.BigDecimal;
+
+public record ProductUpdateRequest(
+    String name,
+    String description,
+    BigDecimal price,
+    Integer stock,
+    String status,
+    String modifierId
+) {
 }
