@@ -1,10 +1,11 @@
-package com.grepp.hexagonal.product.service;
+package com.grepp.hexagonal.product.application.service;
 
+import com.grepp.hexagonal.product.application.port.in.ProductUseCase;
+import com.grepp.hexagonal.product.application.port.out.ProductPersistencePort;
 import com.grepp.hexagonal.product.domain.Product;
-import com.grepp.hexagonal.product.dto.ProductCreateRequest;
-import com.grepp.hexagonal.product.dto.ProductUpdateRequest;
+import com.grepp.hexagonal.product.dto.request.ProductCreateRequest;
+import com.grepp.hexagonal.product.dto.request.ProductUpdateRequest;
 import com.grepp.hexagonal.product.exception.ProductNotFoundException;
-import com.grepp.hexagonal.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,15 +16,9 @@ import java.util.UUID;
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
-public class ProductServiceImpl implements ProductService {
+public class ProductService implements ProductUseCase {
 
-    private final ProductRepository productRepository;
-
-    /*
-    public com.grepp.backend5.product.service.ProductServiceImpl (ProductRepository productRepository) {
-        this.productRepository = productRepository;
-    }
-    */
+    private final ProductPersistencePort productPersistencePort;
 
     @Override
     @Transactional
@@ -37,7 +32,7 @@ public class ProductServiceImpl implements ProductService {
                 request.status(),
                 toUuid(request.creatorId(), "creatorId")
         );
-        return productRepository.save(product);
+        return productPersistencePort.save(product);
     }
 
     @Override
@@ -47,7 +42,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<Product> getAll() {
-        return productRepository.findAll();
+        return productPersistencePort.findAll();
     }
 
     @Override
@@ -69,7 +64,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public void delete(UUID productId) {
         Product product = findByIdOrThrow(productId);
-        productRepository.delete(product);
+        productPersistencePort.delete(product);
     }
 
     private UUID toUuid(String rawId, String fieldName) {
@@ -84,7 +79,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private Product findByIdOrThrow(UUID productId) {
-        return productRepository.findById(productId)
+        return productPersistencePort.findById(productId)
                 .orElseThrow(() -> new ProductNotFoundException(productId));
     }
 
