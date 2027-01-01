@@ -1,0 +1,86 @@
+package com.grepp.clean.product.application.service;
+
+import com.grepp.clean.product.application.port.in.ProductUseCase;
+import com.grepp.clean.product.application.port.out.ProductPersistencePort;
+import com.grepp.clean.product.domain.Product;
+import com.grepp.clean.product.dto.request.ProductCreateRequest;
+import com.grepp.clean.product.dto.request.ProductUpdateRequest;
+import com.grepp.clean.product.exception.ProductNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@Transactional(readOnly = true)
+@RequiredArgsConstructor
+public class ProductService implements ProductUseCase {
+
+    private final ProductPersistencePort productPersistencePort;
+
+    @Override
+    @Transactional
+    public Product create(ProductCreateRequest request) {
+        Product product = Product.create(
+                toUuid(request.sellerId(), "sellerId"),
+                request.name(),
+                request.description(),
+                request.price(),
+                request.stock(),
+                request.status(),
+                toUuid(request.creatorId(), "creatorId")
+        );
+        return productPersistencePort.save(product);
+    }
+
+    @Override
+    public Product getById(UUID productId) {
+        return findByIdOrThrow(productId);
+    }
+
+    @Override
+    public List<Product> getAll() {
+        return productPersistencePort.findAll();
+    }
+
+    @Override
+    @Transactional
+    public Product update(UUID productId, ProductUpdateRequest request) {
+        Product product = findByIdOrThrow(productId);
+        product.update(
+                request.name(),
+                request.description(),
+                request.price(),
+                request.stock(),
+                request.status(),
+                toUuid(request.modifierId(), "modifierId")
+        );
+        return product;
+    }
+
+    @Override
+    @Transactional
+    public void delete(UUID productId) {
+        Product product = findByIdOrThrow(productId);
+        productPersistencePort.delete(product);
+    }
+
+    private UUID toUuid(String rawId, String fieldName) {
+        if (rawId == null || rawId.isBlank()) {
+            throw new IllegalArgumentException(fieldName + "는 필수 값입니다.");
+        }
+        try {
+            return UUID.fromString(rawId.trim());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(fieldName + "의 UUID 형식이 올바르지 않습니다: " + rawId);
+        }
+    }
+
+    private Product findByIdOrThrow(UUID productId) {
+        return productPersistencePort.findById(productId)
+                .orElseThrow(() -> new ProductNotFoundException(productId));
+    }
+
+}
